@@ -2,107 +2,75 @@
 
 **Projet réalisé par Oscar BAER**
 
-## Présentation générale
+## Présentation
 
-Ce projet consiste en une API REST développée avec **Spring Boot**, destinée à la gestion d'une bibliothèque numérique.
-Elle permet de manipuler des **livres** et des **auteurs**, en proposant l'ensemble des opérations CRUD classiques ainsi que des endpoints supplémentaires dédiés à l'analyse et aux statistiques.
-
-L'application repose sur une architecture **MVC claire et structurée**, favorisant la maintenabilité, l'évolutivité et la séparation des responsabilités.
+API REST développée avec **Spring Boot** pour gérer une bibliothèque numérique (livres et auteurs). Architecture MVC avec opérations CRUD complètes et endpoints de statistiques.
 
 ---
 
-## Organisation et architecture du projet
-
-L'API est organisée selon le modèle MVC (Model – View – Controller), avec des couches bien distinctes :
+## Architecture
 
 ```
 Apirest/
-├── controller/         # Contrôleurs REST exposant les endpoints
+├── controller/         # Contrôleurs REST
 │   ├── AuthorController.java
 │   ├── BookController.java
 │   └── StatsController.java
-├── service/            # Logique métier et règles de gestion
+├── service/            # Logique métier
 │   ├── AuthorService.java
 │   ├── BookService.java
 │   └── StatsService.java
-├── repository/         # Accès aux données via Spring Data JPA
+├── repository/         # Accès aux données (Spring Data JPA)
 │   ├── AuthorRepository.java
 │   └── BookRepository.java
 ├── domain/             # Entités JPA
 │   ├── Author.java
 │   ├── Book.java
-│   └── Category.java   # Enumération des catégories
-├── dto/                # Objets de transfert de données (DTO)
+│   └── Category.java
+├── dto/                # Data Transfer Objects
 │   ├── AuthorDTO.java
 │   └── BookDTO.java
-├── exception/          # Gestion globale et centralisée des erreurs
+├── exception/          # Gestion des erreurs
 │   └── ApiExceptionHandler.java
-└── spec/               # Spécifications pour les recherches avancées
+└── spec/               # Spécifications pour recherches
     └── BookSpecifications.java
 ```
-
-Cette structure permet de séparer clairement la persistance, la logique métier et l'exposition des données via l'API.
 
 ---
 
 ## Modèle de données
 
-### Entité Author
+### Author
+* `id` : Long (auto-généré)
+* `firstName` : String (obligatoire)
+* `lastName` : String (obligatoire)
+* `birthYear` : Integer
 
-Représente un auteur dans la bibliothèque.
-
-* `id` : Long – identifiant unique généré automatiquement
-* `firstName` : String – prénom (obligatoire)
-* `lastName` : String – nom de famille (obligatoire)
-* `birthYear` : Integer – année de naissance
-
----
-
-### Entité Book
-
-Représente un livre associé à un auteur.
-
-* `id` : Long – identifiant unique auto-généré
-* `title` : String – titre du livre (obligatoire)
-* `isbn` : String – numéro ISBN unique (obligatoire, format ISBN-10 ou ISBN-13)
-* `year` : Integer – année de publication
-* `category` : Enum – catégorie du livre
-* `author` : Author – relation ManyToOne avec un auteur
+### Book
+* `id` : Long (auto-généré)
+* `title` : String (obligatoire)
+* `isbn` : String (unique, obligatoire, ISBN-10 ou ISBN-13)
+* `year` : Integer
+* `category` : Enum (NOVEL, ESSAY, POETRY, OTHER)
+* `author` : Author (ManyToOne)
 
 ---
 
-## Installation et démarrage de l'application
+## Installation
 
-### Prérequis techniques
+### Prérequis
+* Java 21+
+* Maven 3.6+
+* MySQL ou MariaDB
 
-Avant de lancer le projet, assurez-vous de disposer des outils suivants :
+### Configuration
 
-* **Java 21** ou version ultérieure
-* **Maven 3.6+**
-* **MySQL** ou **MariaDB**
-
----
-
-### Étape 1 – Récupération du projet
-
-Se placer dans le répertoire du projet :
-
-```bash
-cd Apirest/Apirest/Apirest
-```
-
----
-
-### Étape 2 – Configuration de la base de données
-
-Créer une base de données MySQL :
-
+1. Créer la base de données :
 ```sql
 CREATE DATABASE apirestdb;
 ```
 
-Configurer ensuite le fichier `application.properties` :
-
+2. Configurer `application.properties` :
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/apirestdb
 spring.datasource.username=root
@@ -111,45 +79,30 @@ spring.jpa.hibernate.ddl-auto=update
 server.port=8080
 ```
 
----
-
-### Étape 3 – Compilation et exécution
-
-**Via Maven :**
-
+3. Lancer l'application :
 ```bash
-mvn clean install
 mvn spring-boot:run
-```
-
-**Ou via le wrapper Maven :**
-
-```bash
-./mvnw spring-boot:run
-# Sous Windows
+# ou
 mvnw.cmd spring-boot:run
 ```
 
-L'API sera accessible à l'adresse suivante : **http://localhost:8080**
+API accessible sur **http://localhost:8080**
 
 ---
 
-## Endpoints exposés par l'API
+## Endpoints
 
-### Gestion des auteurs (`/authors`)
+### Auteurs (`/authors`)
 
-| Méthode | URL           | Fonction                               |
-| ------- | ------------- | -------------------------------------- |
-| GET     | /authors      | Retourne la liste des auteurs          |
-| GET     | /authors/{id} | Récupère un auteur par son identifiant |
-| POST    | /authors      | Ajoute un nouvel auteur                |
-| PUT     | /authors/{id} | Met à jour un auteur existant          |
-| DELETE  | /authors/{id} | Supprime un auteur                     |
+| Méthode | URL           | Description         |
+| ------- | ------------- | ------------------- |
+| GET     | /authors      | Liste des auteurs   |
+| GET     | /authors/{id} | Auteur par ID       |
+| POST    | /authors      | Créer un auteur     |
+| PUT     | /authors/{id} | Modifier un auteur  |
+| DELETE  | /authors/{id} | Supprimer un auteur |
 
-#### Exemples
-
-**Création d'un auteur**
-
+**Exemple création :**
 ```http
 POST http://localhost:8080/authors
 Content-Type: application/json
@@ -161,38 +114,21 @@ Content-Type: application/json
 }
 ```
 
-**Liste de tous les auteurs**
-
-```http
-GET http://localhost:8080/authors
-```
-
 ---
 
-### Gestion des livres (`/books`)
+### Livres (`/books`)
 
-| Méthode | URL         | Fonction                                    |
-| ------- | ----------- | ------------------------------------------- |
-| GET     | /books      | Liste des livres avec filtres et pagination |
-| GET     | /books/{id} | Détail d'un livre                           |
-| POST    | /books      | Ajout d'un livre                            |
-| PUT     | /books/{id} | Modification d'un livre                     |
-| DELETE  | /books/{id} | Suppression d'un livre                      |
+| Méthode | URL         | Description              |
+| ------- | ----------- | ------------------------ |
+| GET     | /books      | Liste avec filtres       |
+| GET     | /books/{id} | Détail d'un livre        |
+| POST    | /books      | Créer un livre           |
+| PUT     | /books/{id} | Modifier un livre        |
+| DELETE  | /books/{id} | Supprimer un livre       |
 
-#### Paramètres de recherche disponibles
+**Paramètres de recherche :** `title`, `authorId`, `category`, `yearFrom`, `yearTo`, `page`, `size`, `sort`
 
-* `title` : recherche par titre (partielle)
-* `authorId` : filtrage par auteur
-* `category` : catégorie du livre
-* `yearFrom` / `yearTo` : plage d'années
-* `page` : numéro de page (défaut : 0)
-* `size` : nombre d'éléments par page (défaut : 10)
-* `sort` : tri (`champ,direction`)
-
-#### Exemples
-
-**Ajout d'un livre**
-
+**Exemple création :**
 ```http
 POST http://localhost:8080/books
 Content-Type: application/json
@@ -206,40 +142,18 @@ Content-Type: application/json
 }
 ```
 
-**Recherche de livres**
-
-```http
-GET http://localhost:8080/books?title=Misérables&category=NOVEL&page=0&size=10
-```
-
 ---
 
 ### Statistiques (`/stats`)
 
-| Méthode | Endpoint                  | Description                                 |
-| ------- | ------------------------- | ------------------------------------------- |
-| GET     | /stats/books-per-category | Nombre de livres par catégorie              |
-| GET     | /stats/top-authors        | Classement des auteurs les plus prolifiques |
-
-#### Exemples
-
-**Livres par catégorie**
-
-```http
-GET http://localhost:8080/stats/books-per-category
-```
-
-**Top auteurs**
-
-```http
-GET http://localhost:8080/stats/top-authors?limit=3
-```
+| Méthode | Endpoint                  | Description                    |
+| ------- | ------------------------- | ------------------------------ |
+| GET     | /stats/books-per-category | Nombre de livres par catégorie |
+| GET     | /stats/top-authors        | Top auteurs                    |
 
 ---
 
-## Catégories disponibles
-
-L'énumération `Category` propose les valeurs suivantes :
+## Catégories
 
 * `NOVEL` – Roman
 * `ESSAY` – Essai
@@ -248,42 +162,30 @@ L'énumération `Category` propose les valeurs suivantes :
 
 ---
 
-## Gestion des erreurs et exceptions
+## Gestion des erreurs
 
-L'API intègre une gestion centralisée des erreurs via `ApiExceptionHandler` :
-
+Erreurs gérées via `ApiExceptionHandler` :
 * **404** – Ressource inexistante
-* **409** – Conflit (ISBN déjà présent)
-* **400** – Requête invalide
+* **409** – ISBN déjà utilisé
+* **400** – Données invalides
 
-Les réponses d'erreur sont systématiquement retournées au format JSON.
-
----
-
-## Tests et documentation
-
-### Tests avec Postman
-
-Une collection Postman peut être créée pour tester facilement tous les endpoints :
-
-1. Créer une collection « Bibliothèque API »
-2. Ajouter les requêtes correspondantes
-3. Définir la variable `baseUrl = http://localhost:8080`
-
-### Documentation Swagger / OpenAPI
-
-L'API dispose d'une documentation interactive accessible à l'adresse :
-**http://localhost:8080/swagger-ui.html**
+Réponses d'erreur au format JSON.
 
 ---
 
-## Auteur du projet
+## Documentation
+
+Swagger/OpenAPI disponible sur : **http://localhost:8080/swagger-ui.html**
+
+---
+
+## Auteur
 
 **Oscar BAER**
 
 ---
 
-## Technologies et outils utilisés
+## Technologies
 
 * Spring Boot 3.5.7
 * Spring Data JPA
